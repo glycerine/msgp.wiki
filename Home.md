@@ -1,6 +1,6 @@
 Welcome to the msgp wiki!
 
-### Intro to the MessagePack type system
+### [Intro to the MessagePack type system](http://github.com/philhofer/msgp/wiki/The-MessagePack-Type-System)
 
 This article discusses the MessagePack type system.
 
