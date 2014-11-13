@@ -93,7 +93,7 @@ Once we've written the boilerplate above, using our new type is as simple as:
 type ColoredBox struct {
     Height int  `msg:"height`
     Width  int  `msg:"width"`
-    Color  RGBA `msg:"color,extension"
+    Color  RGBA `msg:"color,extension"`
 }
 ```
 
