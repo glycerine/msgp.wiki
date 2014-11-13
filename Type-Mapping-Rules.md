@@ -42,12 +42,41 @@ The justification behind this is to prevent applications from failing sporadical
 
 **Tip: Use mostly signed integers.**
 
-### Structs
+### Structs and Maps
 
-Like JSON, MessagePack has no notion of strongly-typed data structures. `msgp` encodes Go `struct` objects as MessagePack maps.
+Like JSON, MessagePack has no notion of strongly-typed data structures. `msgp` encodes Go `struct` objects as MessagePack maps. Decoding maps into Go `struct`s can present some peculiar edge cases.
 
-TODO
+##### Rule 1: Keys are string-able
+
+`msgp` does not support decoding maps with keys that are not "string-able" (either `str` or `bin` type, although `str` is preferred.)
+
+You can still manually decode arbitrary maps with the primitives built into the library.
+
+##### Rule 2: Map-to-Struct decoding is an Intersect
+
+The generated implementations of `msgp.Unmarshaler` and `msgp.Decodable` decode the *intersection* of the map being decoded and the map represented by the struct. One of the most important consequences of this is that **it is perfectly valid for a decode operation to not mutate the method receiver and return no error.**
+
+For example, let's assume we have the following type:
+```go
+type Thing struct {
+    Name  string  `msg:"name"`
+    Value float64 `msg:"value"`
+}
+```
+The following objects would all be legal to decode for the `Thing` type:
+```
+{} // the object is not mutated
+{"name":"bob"} // only "name" is mutated
+{"name":"bob","value":0.0} // both "name" and "value" are mutated
+{"name":"bob","uncle":"joe"} // "name" is mutated; "uncle" is ignored
+```
+
+Users should take care to reset the values of objects that are repeatedly decoded in order to avoid conflating a previously decoded value with a new one.
 
 ### Null
 
-TODO
+In Go, maps and slices can both have `nil` values. However, `msgp` will never decode a map or a slice as a `nil` value, instead encoding them as a zero-length map and a zero-length slice, respectively.
+
+The only types that are encoded as MessagePack `null` are pointers and `interface{}`.
+
+Decoding a `null` object into anything yields a [`TypeError`](http://github.com/philhofer/msgp/blob/1bcd4ff66874d3cc11f5a32140b8512695ec977f/msgp/read.go#L97).
