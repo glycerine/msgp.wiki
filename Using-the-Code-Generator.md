@@ -24,7 +24,7 @@ The following flags are supported:
  - `-marshal` - satisfy the `msgp.Marshaler` and `msgp.Unmarshaler` interfaces (default is `true`)
  - `-tests` - generate tests and benchmarks (default is `true`)
 
-#### Using the Generator
+#### Using the Generator with `go generate`
 
 If you want to run the generator with the default options, all you need to include in your source file is one commented line:
 ```go
@@ -35,4 +35,11 @@ Provided that you have `msgp` and the `go generate` tool installed, all you shou
 If, for example, you wanted the output file to be called `stuff.go` and you didn't want to generate tests, you would instead use:
 ```go
 //go:generate msgp -o=stuff.go -tests=false
+```
+
+#### Invoking the Generator Manually
+
+If you want to run the generator without using `go generate`, the `-file` and `-pkg` flags become non-optional. If you wanted to run the generator on `my_structs.go`, which was part of `package main`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
+```bash
+msgp -file=my_structs.go -pkg=main
 ```
