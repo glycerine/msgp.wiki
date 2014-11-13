@@ -80,3 +80,22 @@ In Go, maps and slices can both have `nil` values. However, `msgp` will never de
 The only types that are encoded as MessagePack `null` are pointers and `interface{}`.
 
 Decoding a `null` object into anything yields a [`TypeError`](http://github.com/philhofer/msgp/blob/1bcd4ff66874d3cc11f5a32140b8512695ec977f/msgp/read.go#L97).
+
+### `interface{}`
+
+The following concrete types are legal to encode with methods that take `interface{}`:
+- `int{8,16,32,64}`, `uint{8,16,32,64}`, `complex{64,128}`, `time.Time`, `string`, `[]byte`, `float{32,64}`, `map[string]interface{}`, `map[string]string`, `nil`
+- A pointer to one of the above
+- A type that satisfies the `msgp.Encoder` or `msgp.Marshaler` interface, depending on method (defer to the documentation of the method in question)
+- A type that satisfies the `msgp.Extension` interface
+
+When using decoding methods that return `interface{}`, the following types will be returned depending on the MessagePack encoding (MessagePack type -> Go type):
+- `uint` -> `uint64`
+- `int` -> `int64`
+- `bin` -> `[]byte`
+- `str` -> `string`
+- `map` -> `map[string]interface{}`
+- `array` -> `[]interface{}`
+- `float32` -> `float32`
+- `float64` -> `float64`
+- `ext` -> `time.Time`, `complex64`, `complex128`, `msgp.RawExtension`, or a registered extension type
