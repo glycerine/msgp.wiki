@@ -4,7 +4,7 @@ You can make tweaks to how the code generator generates methods using directives
 ```
 much like the `gc` compiler directives.
 
-There are currently two supported directives.
+There are currently three supported directives.
 
 ##### Ingore
 ```go
@@ -12,6 +12,27 @@ There are currently two supported directives.
 ```
 
 Ignore tells the code generator *not* to generate methods for the list of types supplied.
+
+##### Tuple
+
+```go
+//msgp:tuple TypeA
+
+type TypeA struct {
+    Left  float64
+    Right float64
+}
+```
+
+The `msgp:tuple` directive tells the generator to generate code for the struct so that it is serialized as an array instead of a map. In other words, `TypeA{1.0, 2.0}` above would be encoded as
+```
+[1.0,2.0]
+```
+instead of
+```
+{"Left":1.0,"Right":2.0}
+```
+For smaller objects, tuple encoding can yield serious performance improvements.
 
 ##### Shim
 ```go
