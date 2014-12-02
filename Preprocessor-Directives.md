@@ -6,7 +6,7 @@ much like the `gc` compiler directives.
 
 There are currently three supported directives.
 
-##### Ingore
+##### Ignore
 ```go
 //msgp:ignore Type1 Type2 Type3
 ```
