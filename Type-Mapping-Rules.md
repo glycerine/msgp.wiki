@@ -42,9 +42,9 @@ The justification behind this is to prevent applications from failing sporadical
 
 **Tip: Use mostly signed integers.**
 
-### Structs and Maps
+### Structs, Maps, and Arrays
 
-Like JSON, MessagePack has no notion of strongly-typed data structures. `msgp` encodes Go `struct` objects as MessagePack maps. Decoding maps into Go `struct`s can present some peculiar edge cases.
+Like JSON, MessagePack has no notion of strongly-typed data structures. `msgp` encodes Go `struct` objects as MessagePack maps by default, but it can also encode them as tuples (ordered arrays). Decoding maps into Go `struct`s can present some peculiar edge cases.
 
 ##### Rule 1: Keys are string-able
 
@@ -72,6 +72,14 @@ The following objects would all be legal to decode for the `Thing` type:
 ```
 
 Users should take care to reset the values of objects that are repeatedly decoded in order to avoid conflating a previously decoded value with a new one.
+
+The advantage to such a "forgiving" decoding algorithm is that the user can change `struct` definitions in production and still maintain some level of backwards-compatibility with previously-encoded values.
+
+##### Rule 3: Tuple-to-Struct
+
+If you use the [tuple encoding directive]() for a struct, it will be encoded as a list of its fields rather than a map. Structs encoded/decoded this way are only compatible with lists of the same size and constituent types.
+
+Tuple encoding is faster and stricter (and therefore "safer") than map encoding, but comes at the cost of backwards-compatibility.
 
 ### Null
 
