@@ -39,7 +39,7 @@ If, for example, you wanted the output file to be called `stuff.go` and you didn
 
 #### Invoking the Generator Manually
 
-If you want to run the generator without using `go generate`, the `-file` and `-pkg` flags become non-optional. If you wanted to run the generator on `my_structs.go`, which was part of `package main`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
+If you want to run the generator without using `go generate`, the `-file` flag becomes non-optional. If you wanted to run the generator on `my_structs.go`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
 ```bash
-msgp -file=my_structs.go -pkg=main
+msgp -file=my_structs.go
 ```
