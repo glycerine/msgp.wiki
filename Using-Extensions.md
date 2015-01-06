@@ -39,11 +39,18 @@ The next step to using an extension with `msgp` is registering the extension wit
 
 In order for the code generator to recognize that you want a type to be treated as a `msgp.Extension` instead if its concrete type, you must annotate the field with `"extension"` directly:
 ```go
+type Numbers [4]float64
+
+func (n *Numbers) ExtensionType() int8            { //... }
+func (n *Numbers) Len() int                       { //... }
+func (n *Numbers) MarshalBinaryTo(b []byte) error { //... }
+func (n *Numbers) UnmarshalBinary(b []byte) error { //... }
+
 type Thing struct {
-    MyType [4]float64 `msg:"my_type,extension"`
+    Num Numbers `msg:"num,extension"`
 }
 ```
-In the example above, even though the concrete type of `MyType` is `[4]float64`, the code generator will use extension methods on it when encoding and decoding.
+In the example above, even though the concrete type of `Num` is `Numbers`, the code generator will use extension methods on it when encoding and decoding.
 
 ### A Worked Example
 
