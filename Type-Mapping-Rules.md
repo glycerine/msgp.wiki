@@ -77,7 +77,7 @@ The advantage to such a "forgiving" decoding algorithm is that the user can chan
 
 ##### Rule 3: Tuple-to-Struct
 
-If you use the [tuple encoding directive](http://github.com/philhofer/msgp/wiki/Preprocessor-Directives#tuple) for a struct, it will be encoded as a list of its fields rather than a map. Structs encoded/decoded this way are only compatible with lists of the same size and constituent types.
+If you use the [tuple encoding directive](http://github.com/tinylib/msgp/wiki/Preprocessor-Directives#tuple) for a struct, it will be encoded as a list of its fields rather than a map. Structs encoded/decoded this way are only compatible with lists of the same size and constituent types.
 
 Tuple encoding is faster and stricter (and therefore "safer") than map encoding, but comes at the cost of backwards-compatibility.
 
@@ -87,7 +87,7 @@ In Go, maps and slices can both have `nil` values. However, `msgp` will never de
 
 The only types that are encoded as MessagePack `null` are pointers and `interface{}`.
 
-Decoding a `null` object into anything yields a [`TypeError`](http://github.com/philhofer/msgp/blob/1bcd4ff66874d3cc11f5a32140b8512695ec977f/msgp/read.go#L97).
+Decoding a `null` object into anything yields a [`TypeError`](http://github.com/tinylib/msgp/blob/1bcd4ff66874d3cc11f5a32140b8512695ec977f/msgp/read.go#L97).
 
 ### `interface{}`
 
