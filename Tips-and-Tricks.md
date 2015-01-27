@@ -1,3 +1,16 @@
+### Lazy Serialization
+
+Much like `encoding/json`, `msgp` has a type called `msgp.Raw` that represents serialized MessagePack. Among other things, you can use `msgp.Raw` for containers and polymorphism. Take the following, for example:
+
+```go
+type Data struct {
+    Header map[string]string `msg:"header"`
+    Body   msgp.Raw          `msg:"body"`
+}
+```
+
+The `Data` object could reasonably be used as a container for *any* MessagePack object. Later, if you want to de-serialize a concrete object from the raw data, you would simply call `(*msgp.Unmarshaler).UnmarshalMsg([]byte(msgp.Raw))`.
+
 ### Serializing Foreign Types
 
 Generating methods for a type defined outside the package in which you are currently working presents some challenges, as Go does not support defining methods for a type outside its originating package. There are, however, some workarounds:
