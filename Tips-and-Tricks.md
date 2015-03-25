@@ -1,3 +1,9 @@
+### Handling Numbers
+
+Different implementations of MessagePack deal with numbers differently, partly as a consequence of how each source language expresses integers. (Some languages, like Ruby, do not have unsigned integers, while others, like JavaScript, have no integers at all. Meanwhile, Go, C, and C++ all support signed and unsigned integers up to machine word size as distinct types.) 
+
+`msgp` has a built-in type called `msgp.Number` that can represent a MessagePack `int`, `uint`, `float32`, and `float64`. If you are decoding objects serialized by other libraries into Go objects using `msgp`, you may have to use `msgp.Number` instead of a builtin numeric type.
+
 ### Lazy Serialization
 
 Much like `encoding/json`, `msgp` has a type called `msgp.Raw` that represents serialized MessagePack. Among other things, you can use `msgp.Raw` for containers and polymorphism. Take the following, for example:
