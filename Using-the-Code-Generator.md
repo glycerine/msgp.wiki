@@ -17,9 +17,8 @@ Additionally, the generator will generate tests and benchmarks for the implement
 
 The following flags are supported:
 
- - `-o` - output file name (default is `{filename}_gen.go`)
- - `-file` - input file name (default is `$GOPATH/src/$GOPACKAGE/$GOFILE`, which are set by the `go generate` command)
- - `-pkg` - output package name (default is `$GOPACKAGE`)
+ - `-o` - output file name (default is `{input}_gen.go`)
+ - `-file` - input file name (default is `$GOFILE`, which are set by the `go generate` command)
  - `-io` - satisfy the `msgp.Decodable` and `msgp.Encodable` interfaces (default is `true`)
  - `-marshal` - satisfy the `msgp.Marshaler` and `msgp.Unmarshaler` interfaces (default is `true`)
  - `-tests` - generate tests and benchmarks (default is `true`)
@@ -41,5 +40,6 @@ If, for example, you wanted the output file to be called `stuff.go` and you didn
 
 If you want to run the generator without using `go generate`, the `-file` flag becomes non-optional. If you wanted to run the generator on `my_structs.go`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
 ```bash
-msgp -file=my_structs.go
+msgp -file=my_types.go
 ```
+which would generate `my_types_gen.go` and `my_types_gen_test.go`.
