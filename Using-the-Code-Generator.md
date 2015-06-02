@@ -1,6 +1,6 @@
 #### Intro
 
-The `msgp` code generator takes Go code as input and spits out more Go code as output. More specifically, the `msgp` command takes the `struct` type definitions in a particular Go source file and outputs a number of methods for that type in order to serialize it to/from MessagePack.
+The `msgp` code generator takes Go code as input and spits out more Go code as output. More specifically, the `msgp` command takes the type definitions in a particular Go source file and outputs a number of methods for that type in order to serialize it to/from MessagePack.
 
 #### Generated Methods
 
@@ -38,7 +38,7 @@ If, for example, you wanted the output file to be called `stuff.go` and you didn
 
 #### Invoking the Generator Manually
 
-If you want to run the generator without using `go generate`, the `-file` flag becomes non-optional. If you wanted to run the generator on `my_structs.go`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
+If you want to run the generator without using `go generate`, the `-file` flag becomes non-optional. If you wanted to run the generator on `my_types.go`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
 ```bash
 msgp -file=my_types.go
 ```
