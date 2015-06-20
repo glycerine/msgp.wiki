@@ -223,3 +223,29 @@ There are 5 methods implemented by the code generator:
 - `Msgsize() int`
 
 Each of those methods is actually an implementation of an interface defined in the `msgp` library. In effect, the library at `github.com/tinylib/msgp/msgp` contains everything we need to encode and decode MessagePack, and the code generator exists simply to write boilerplate code using that library. We could, of course, implement all of these interfaces ourselves, but that would be unnecessarily laborious and error-prone. (Plus, the code generator can perform optimizations like pre-encoding static strings, like the example above. This would be especially cumbersome to write by hand!)
+
+##### `msgp.Marshaler`
+
+TODO: document semantics of `Marshaler`
+
+##### `msgp.Unmarshaler`
+
+TODO: document semantics of `Unmarshaler`
+
+##### `msgp.Encodable`
+
+TODO: document semantics of `Encodable`
+
+##### `msgp.Decodable`
+
+TODO: document semantics of `Decodable`
+
+##### `msgp.Sizer`
+
+TODO: document semantics of `Sizer`
+
+#### Revisiting `main`
+
+TODO: edit `main.go` so that it prints the raw hex of `Foo` along with its JSON-equivalent plaintext representation.
+
+TODO: point to other wiki documents that document more complicated features.
