@@ -1,3 +1,5 @@
+NOTE: This document is still being developed. See issue #78.
+
 ## Installation
 
 You can download and install `msgp` using the standard `go` toolchain.
