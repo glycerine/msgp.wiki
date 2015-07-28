@@ -8,7 +8,7 @@ MessagePack, like JSON, supports two composite types: maps and arrays.
 
 ##### Maps
 
-A map of length N is defined as having N pairs of objects of any type, where the first object in each pair is the key, and the second object is the value. Maps are marked by a "header" that denotes the size of map, and takes up between 1 and 5 bytes on the wire. (Although maps with non-`str` keys are a perfectly legal construct in MessagePack, many implementations of the encoding to not support them, as the language-specific behavior of non-string hash maps may be undefined.)
+A map of length N is defined as having N pairs of objects of any type, where the first object in each pair is the key, and the second object is the value. Maps are marked by a "header" that denotes the size of map, and takes up between 1 and 5 bytes on the wire. (Although maps with non-`str` keys are a perfectly legal construct in MessagePack, many implementations of the encoding do not support them, as the language-specific behavior of non-string hash maps may be undefined.)
 
 ##### Arrays
 
