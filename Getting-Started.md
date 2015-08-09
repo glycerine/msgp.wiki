@@ -53,25 +53,23 @@ Now let's bind some methods to `Foo` by running `go generate`:
 ```
 $ go generate
 ======== MessagePack Code Generator =======
->>> Input: "main.go"...
-parsing Foo...
->>> Wrote and formatted "main_gen_test.go"
+>>> Input: "main.go"
 >>> Wrote and formatted "main_gen.go"
->>> Done.
+>>> Wrote and formatted "main_gen_test.go"
 $ ls
 main.go			main_gen.go		main_gen_test.go
 $ go test -v -bench .
-=== RUN TestFooMarshalUnmarshal
---- PASS: TestFooMarshalUnmarshal (0.00s)
-=== RUN TestFooEncodeDecode
---- PASS: TestFooEncodeDecode (0.00s)
+=== RUN   TestMarshalUnmarshalFoo
+--- PASS: TestMarshalUnmarshalFoo (0.00s)
+=== RUN   TestEncodeDecodeFoo
+--- PASS: TestEncodeDecodeFoo (0.00s)
 PASS
-BenchmarkFooMarshalMsg	10000000	       179 ns/op	      32 B/op	       1 allocs/op
-BenchmarkFooAppendMsg	30000000	        54.8 ns/op	 346.67 MB/s	       0 B/op	       0 allocs/op
-BenchmarkFooUnmarshal	20000000	       116 ns/op	 163.26 MB/s	       0 B/op	       0 allocs/op
-BenchmarkFooEncode	20000000	        66.5 ns/op	 285.54 MB/s	       0 B/op	       0 allocs/op
-BenchmarkFooDecode	10000000	       131 ns/op	 143.98 MB/s	       0 B/op	       0 allocs/op
-ok  	msgp-demo	9.460s
+BenchmarkMarshalMsgFoo-8	20000000	        97.9 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAppendMsgFoo-8 	30000000	        41.4 ns/op	 458.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkUnmarshalFoo-8 	20000000	        94.7 ns/op	 200.57 MB/s	       0 B/op	       0 allocs/op
+BenchmarkEncodeFoo-8    	20000000	        57.2 ns/op	 332.15 MB/s	       0 B/op	       0 allocs/op
+BenchmarkDecodeFoo-8    	10000000	       135 ns/op	 140.50 MB/s	       0 B/op	       0 allocs/op
+ok  	msgp-demo	9.712s
 ```
 
 Let's break down what happened here:
@@ -81,7 +79,13 @@ Let's break down what happened here:
 - `msgp` was invoked by `go generate`, and it parsed `$GOFILE` and extracted type declarations.
 - `msgp` created `main_gen.go`, which contains all of the generated methods, and `main_gen_test.go`, which has tests and benchmarks for each generated method.
 
-The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. (You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-file` flag.) Our suggestion is that users put types requiring code generation in their own file (say, `wiretypes.go`), and put `//go:generate msgp` at the top. However, other workflows are possible.
+The key takeaway here is that `msgp` works on a *per-file*, not a *per-package* basis. (You can, however, invoke the code generator on an entire directory at once by passing a directory path using the `-file` flag.)
+
+There are a couple reasons why we designed `msgp` to operate on files rather than on go packages:
+ - Integration with build tools like `make` is dead simple.
+ - Reading one file is much faster than reading a whole directory. The `msgp` tool itself typically runs in less time than the `go generate` tool takes just to find the directive.
+
+ Our suggestion is that users put types requiring code generation in their own file (say, `wiretypes.go`), and put `//go:generate msgp` at the top. However, other workflows are possible.
 
 Let's look at the generated code in `main_gen.go`:
 
@@ -135,12 +139,8 @@ func (z *Foo) DecodeMsg(dc *msgp.Reader) (err error) {
 // EncodeMsg implements msgp.Encodable
 func (z Foo) EncodeMsg(en *msgp.Writer) (err error) {
 	// map header, size 2
-	err = en.Append(0x82)
-	if err != nil {
-		return err
-	}
 	// write "bar"
-	err = en.Append(0xa3, 0x62, 0x61, 0x72)
+	err = en.Append(0x82, 0xa3, 0x62, 0x61, 0x72)
 	if err != nil {
 		return err
 	}
@@ -164,9 +164,8 @@ func (z Foo) EncodeMsg(en *msgp.Writer) (err error) {
 func (z Foo) MarshalMsg(b []byte) (o []byte, err error) {
 	o = msgp.Require(b, z.Msgsize())
 	// map header, size 2
-	o = append(o, 0x82)
 	// string "bar"
-	o = append(o, 0xa3, 0x62, 0x61, 0x72)
+	o = append(o, 0x82, 0xa3, 0x62, 0x61, 0x72)
 	o = msgp.AppendString(o, z.Bar)
 	// string "baz"
 	o = append(o, 0xa3, 0x62, 0x61, 0x7a)
@@ -217,18 +216,35 @@ func (z Foo) Msgsize() (s int) {
 }
 ```
 
-There are 5 methods implemented by the code generator:
-- `MarshalMsg([]byte) ([]byte, error)`
-- `UnmarshalMsg([]byte) ([]byte, error)`
-- `EncodeMsg(*msgp.Writer)` error
-- `DecodeMsg(*msgp.Reader)` error
-- `Msgsize() int`
+As we just saw, by default there are 5 methods implemented by the code generator:
+- `MarshalMsg([]byte) ([]byte, error)` implements `msgp.Marshaler`
+- `UnmarshalMsg([]byte) ([]byte, error)` implements `msgp.Unmarshaler`
+- `EncodeMsg(*msgp.Writer) error` implements `msgp.Encodable`
+- `DecodeMsg(*msgp.Reader) error` implements `msgp.Decodable`
+- `Msgsize() int` implements `msgp.Sizer`
 
 Each of those methods is actually an implementation of an interface defined in the `msgp` library. In effect, the library at `github.com/tinylib/msgp/msgp` contains everything we need to encode and decode MessagePack, and the code generator exists simply to write boilerplate code using that library. We could, of course, implement all of these interfaces ourselves, but that would be unnecessarily laborious and error-prone. (Plus, the code generator can perform optimizations like pre-encoding static strings, like the example above. This would be especially cumbersome to write by hand!)
 
 ##### `msgp.Marshaler`
 
-TODO: document semantics of `Marshaler`
+Go veterans will notice that `msgp.Marshaler` differs slightly from the conventional `Marshaler` interfaces in the standard library (`json.Marshaler` and friends) in that it takes a `[]byte` as its first and only argument. The semantics of `msgp.Marshaler` dictate that it return a slice that is the concatenation of the input slice and the body of the object itself, and that it is allowed to use the memory between `len` and `cap` if at all possible. In practice, this allows for zero-allocation marshaling. (If you don't happen to have a slice lying around that you can use, you can always pass a `nil` slice, and a new slice will be allocated for you.)
+
+```go
+foo1 := Foo{ /* ... */ }
+foo2 := Foo{ /* ... */ }
+
+// data contains the body of foo1
+data, _ := foo1.MarshalMsg(nil)
+
+useData(data)
+
+// data is overwritten with the
+// body of foo2 -- this will typically
+// perform no memory allocation
+data, _ = foo2.MarshalMsg(data[:0])
+
+useData(data)
+```
 
 ##### `msgp.Unmarshaler`
 
