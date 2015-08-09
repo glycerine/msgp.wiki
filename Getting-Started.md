@@ -287,7 +287,7 @@ Because MessagePack is self-describing, we can interleave it with other pieces o
 
 `msgp` handles streaming a little differently than the Go standard library. The [`msgp.Writer`](https://godoc.org/github.com/tinylib/msgp/msgp#Writer) and [`msgp.Reader`](https://godoc.org/github.com/tinylib/msgp/msgp#Reader) types are MessagePack-aware versions of `bufio.Writer` and `bufio.Reader`, respectively. 
 
-##### `msgp.Encodable`
+##### [`msgp.Encodable`](https://godoc.org/github.com/tinylib/msgp/msgp#Encodable)
 
 The implementation of `msgp.Encodable` writes the object to the `msgp.Writer`. Since the buffered writer maintains its own buffer, no memory allocation is performed.
 
@@ -299,7 +299,7 @@ foo.EncoodeMsg(w)
 w.Flush()
 ```
 
-##### `msgp.Decodable`
+##### [`msgp.Decodable`](https://godoc.org/github.com/tinylib/msgp/msgp#Decodable)
 
 `msgp.Decodable`, as you may have already guessed, is the converse of `msgp.Encodable`. It is the interface through which objects read themselves out of a `msgp.Reader`.
 
