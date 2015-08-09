@@ -1,12 +1,10 @@
-NOTE: This document is still being developed. See issue #78.
+NOTE: This document is still being developed. See issue #78. If you have questions or find bugs in this documentation, please file an issue.
 
 ## Installation
 
 You can download and install `msgp` using the standard `go` toolchain.
 ```
 $ go get -u -d -t github.com/tinylib/msgp
-$ cd $GOPATH/src/github.com/tinylib/msgp
-$ go install ./...
 ```
 
 ## Serialization Strategy: Tool + Library
@@ -89,6 +87,7 @@ There are a couple reasons why we designed `msgp` to operate on files rather tha
 
 Let's look at the generated code in `main_gen.go`:
 
+(Note: the interfaces that the code generator implements are stable, but the code that it generates in order to implement those interfaces has changed over time in order to provide performance and stability improvements. Don't be alarmed if you see output that's different from what is listed below.)
 ```go
 package main
 
@@ -217,17 +216,21 @@ func (z Foo) Msgsize() (s int) {
 ```
 
 As we just saw, by default there are 5 methods implemented by the code generator:
-- `MarshalMsg([]byte) ([]byte, error)` implements `msgp.Marshaler`
-- `UnmarshalMsg([]byte) ([]byte, error)` implements `msgp.Unmarshaler`
-- `EncodeMsg(*msgp.Writer) error` implements `msgp.Encodable`
-- `DecodeMsg(*msgp.Reader) error` implements `msgp.Decodable`
-- `Msgsize() int` implements `msgp.Sizer`
+- `MarshalMsg([]byte) ([]byte, error)` implements [`msgp.Marshaler`](https://godoc.org/github.com/tinylib/msgp/msgp#Marshaler)
+- `UnmarshalMsg([]byte) ([]byte, error)` implements [`msgp.Unmarshaler`](https://godoc.org/github.com/tinylib/msgp/msgp#Unmarshaler)
+- `EncodeMsg(*msgp.Writer) error` implements [`msgp.Encodable`](https://godoc.org/github.com/tinylib/msgp/msgp#Encodable)
+- `DecodeMsg(*msgp.Reader) error` implements [`msgp.Decodable`](https://godoc.org/github.com/tinylib/msgp/msgp#Decodable)
+- `Msgsize() int` implements [`msgp.Sizer`](https://godoc.org/github.com/tinylib/msgp/msgp#Sizer)
 
 Each of those methods is actually an implementation of an interface defined in the `msgp` library. In effect, the library at `github.com/tinylib/msgp/msgp` contains everything we need to encode and decode MessagePack, and the code generator exists simply to write boilerplate code using that library. We could, of course, implement all of these interfaces ourselves, but that would be unnecessarily laborious and error-prone. (Plus, the code generator can perform optimizations like pre-encoding static strings, like the example above. This would be especially cumbersome to write by hand!)
 
-##### `msgp.Marshaler`
+#### Memory Interfaces
 
-Go veterans will notice that `msgp.Marshaler` differs slightly from the conventional `Marshaler` interfaces in the standard library (`json.Marshaler` and friends) in that it takes a `[]byte` as its first and only argument. The semantics of `msgp.Marshaler` dictate that it return a slice that is the concatenation of the input slice and the body of the object itself, and that it is allowed to use the memory between `len` and `cap` if at all possible. In practice, this allows for zero-allocation marshaling. (If you don't happen to have a slice lying around that you can use, you can always pass a `nil` slice, and a new slice will be allocated for you.)
+The "memory interfaces" are interfaces through which chunks of memory (`[]byte`, in this case) are written or read as MessagePack.
+
+##### [`msgp.Marshaler`](https://godoc.org/github.com/tinylib/msgp/msgp#Marshaler)
+
+Go veterans will notice that `msgp.Marshaler` differs slightly from the conventional `Marshaler` interfaces in the standard library (`json.Marshaler` and friends) in that it takes a `[]byte` as its first and only argument. The semantics of `msgp.Marshaler` dictate that it return a slice that is the concatenation of the input slice and the body of the object itself, and that it is allowed to use the memory between `len` and `cap` if at all possible. In practice, this allows for zero-allocation marshaling. (If you don't happen to have a slice lying around that you can use, you can always pass a `nil` slice, and a new slice will be allocated for you.) There is a similar set of zero-allocation APIs in the standard library's `strconv` package.
 
 ```go
 foo1 := Foo{ /* ... */ }
@@ -236,31 +239,92 @@ foo2 := Foo{ /* ... */ }
 // data contains the body of foo1
 data, _ := foo1.MarshalMsg(nil)
 
-useData(data)
+fmt.Printf("foo1 is encoded as %x\n", data)
 
 // data is overwritten with the
-// body of foo2 -- this will typically
-// perform no memory allocation
+// body of foo2. if it fits within
+// the old slice, no new memory
+// is allocated.
 data, _ = foo2.MarshalMsg(data[:0])
 
-useData(data)
+fmt.Printf("foo2 is encoded as %x\n", data)
 ```
 
-##### `msgp.Unmarshaler`
+##### [`msgp.Unmarshaler`](https://godoc.org/github.com/tinylib/msgp/msgp#Unmarshaler)
 
-TODO: document semantics of `Unmarshaler`
+As you may have already guessed, the `msgp.Unmarshaler` interface is simply the converse of the `msgp.Marshaler` interface. The returned `[]byte` should be a sub-slice of the argument slice pointing to the memory not yet consumed.
+
+For example, here's a convoluted way to switch the values contained in two structs:
+```go
+foo1 := Foo{ /* ... */ }
+foo2 := Foo{ /* ... */ }
+
+fmt.Printf("foo1: %v\n", foo1)
+fmt.Printf("foo2: %v\n", foo2)
+
+// Here, we append two messages
+// to the same slice.
+data, _ := foo1.MarshalMsg(nil)
+data, _ = foo2.MarshalMsg(data)
+
+// Now we'll just decode them
+// in reverse:
+data, _ = foo2.UnmarshalMsg(data)
+data, _ = foo1.UnmarshalMsg(data)
+
+// at this point, len(data) should be 0
+fmt.Println("len(data) =", len(data))
+
+fmt.Printf("foo1: %v", foo1)
+fmt.Printf("foo2: %v", foo2)
+```
+
+Because MessagePack is self-describing, we can interleave it with other pieces of data *without framing* and still re-construct the original input. (Notably, the same cannot be said of a number of other popular protocols, including Protocol Buffers.)
+
+#### Streaming Interfaces
+
+"Streaming interfaces" are interfaces through which MessagePack can be written to an `io.Writer` or read from an `io.Reader`.
+
+`msgp` handles streaming a little differently than the Go standard library. The [`msgp.Writer`](https://godoc.org/github.com/tinylib/msgp/msgp#Writer) and [`msgp.Reader`](https://godoc.org/github.com/tinylib/msgp/msgp#Reader) types are MessagePack-aware versions of `bufio.Writer` and `bufio.Reader`, respectively. 
 
 ##### `msgp.Encodable`
 
-TODO: document semantics of `Encodable`
+The implementation of `msgp.Encodable` writes the object to the `msgp.Writer`. Since the buffered writer maintains its own buffer, no memory allocation is performed.
+
+```go
+foo := Foo{ /* ... */ }
+
+w := msgp.NewWriter(os.Stdout)
+foo.EncoodeMsg(w)
+w.Flush()
+```
 
 ##### `msgp.Decodable`
 
-TODO: document semantics of `Decodable`
+`msgp.Decodable`, as you may have already guessed, is the converse of `msgp.Encodable`. It is the interface through which objects read themselves out of a `msgp.Reader`.
 
-##### `msgp.Sizer`
+```go
+pr, pw := io.Pipe()
 
-TODO: document semantics of `Sizer`
+go func() {
+    w := msgp.NewWriter(pw)
+    fooIn := Foo{ /* ... */ }
+    fmt.Printf("fooIn is %v\n", fooIn)
+    fooIn.EncodeMsg(w)
+    w.Flush()
+}()
+
+var fooOut Foo
+fooOut.DecodeMsg(msgp.NewReader(pr))
+
+fmt.Printf("fooOut is %v\n", fooOut)
+```
+
+#### Helper Methods
+
+##### [`msgp.Sizer`](https://godoc.org/github.com/tinylib/msgp/msgp#Sizer)
+
+`msgp.Sizer` is a helper interface used in a couple places inside the `msgp` library, as well as in the implementation of `msgp.Marshaler`. Users will typically not need to use it. Its purpose is to help estimate the right amount of memory to allocate in order to fit a particular object. (In practice, it systematically over-estimates the encoded size of the object.)
 
 #### Revisiting `main`
 
