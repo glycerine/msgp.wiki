@@ -1,6 +1,6 @@
-Welcome to the msgp wiki!
-
 ### [Getting Started Guide](http://github.com/tinylib/msgp/wiki/Getting-Started)
+
+The fastest way to grok this project is to read the Getting Started guide. Many of the other wiki articles presume you're familiar with what is discussed in this guide.
 
 ### [Intro to the MessagePack type system](http://github.com/tinylib/msgp/wiki/The-MessagePack-Type-System)
 
