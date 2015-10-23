@@ -36,7 +36,7 @@ import (
 
 type Foo struct {
     Bar string  `msg:"bar"`
-    Baz float64 `msg:"baz'`
+    Baz float64 `msg:"baz"`
 }
 
 func main() {
