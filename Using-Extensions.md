@@ -57,7 +57,7 @@ func (n *Numbers) UnmarshalBinary(b []byte) error { /* ... */ }
 package main
 
 import (
-    "github.com/philhofer/msgp/msgp"
+    "github.com/tinylib/msgp/msgp"
 )
 
 func init() {
