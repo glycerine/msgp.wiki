@@ -4,7 +4,7 @@ NOTE: This document is still being developed. See issue #78. If you have questio
 
 You can download and install `msgp` using the standard `go` toolchain.
 ```
-$ go get -u -d -t github.com/tinylib/msgp
+$ go get -u -t github.com/tinylib/msgp
 ```
 
 ## Serialization Strategy: Tool + Library
