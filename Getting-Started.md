@@ -252,7 +252,7 @@ fmt.Printf("foo2 is encoded as %x\n", data)
 
 ##### [`msgp.Unmarshaler`](https://godoc.org/github.com/tinylib/msgp/msgp#Unmarshaler)
 
-As you may have already guessed, the `msgp.Unmarshaler` interface is simply the converse of the `msgp.Marshaler` interface. The returned `[]byte` should be a sub-slice of the argument slice pointing to the memory not yet consumed.
+As you may have already guessed, the `msgp.Unmarshaler` interface is simply the inverse of the `msgp.Marshaler` interface. The returned `[]byte` should be a sub-slice of the argument slice pointing to the memory not yet consumed.
 
 For example, here's a convoluted way to switch the values contained in two structs:
 ```go
