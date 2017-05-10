@@ -36,6 +36,13 @@ If, for example, you wanted the output file to be called `stuff.go` and you didn
 //go:generate msgp -o=stuff.go -tests=false
 ```
 
+#### Ignoring specific types
+
+To prevent code to be generated for some of your types, you can use a directive like so:
+```
+//msgp:ignore typename
+```
+
 #### Invoking the Generator Manually
 
 If you want to run the generator without using `go generate`, the `-file` flag becomes non-optional. If you wanted to run the generator on `my_types.go`, then you would run, in the source directory (assuming `msgp` was installed and $GOBIN is in your $PATH):
